@@ -1,8 +1,7 @@
 name: Frontend CI
 
 on:
-  push:
-    branches: [main]
+  workflow_call:
   pull_request:
     branches: [main]
 
@@ -14,6 +13,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -22,3 +23,6 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm test -- --run
+      - name: Check the Docker image
+        if: github.event_name == 'pull_request'
+        run: bash .github/build-image.sh
