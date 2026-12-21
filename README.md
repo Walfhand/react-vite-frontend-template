@@ -22,6 +22,8 @@ npm run lint
 npm test -- --run
 ```
 
-The Docker image serves the compiled frontend on port 3000. Set `APP_API_URL` when starting the container to configure the API address at runtime.
+Nginx serves the compiled frontend on port 3000 and responds at `/healthz`. By default the browser uses `APP_API_URL=/api/v1`. Nginx forwards `/api` requests to `API_UPSTREAM=http://api:8080` on the Compose network, preserving the path. Set these variables at startup to change the public API base path or the internal upstream origin. Only `APP_API_URL` is published to the browser.
+
+On pull requests, CI runs the client checks and builds the image locally. A push to `main` repeats the checks and publishes a Linux AMD64 image to `ghcr.io/<owner>/<repository>:sha-<full-commit>`. Give the parent repository read access to that package for release testing.
 
 For the frontend, backend, and PostgreSQL in one Docker Compose setup, use the [full-stack template](https://github.com/Walfhand/dotnet-react-fullstack-template).
