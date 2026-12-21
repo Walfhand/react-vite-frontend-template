@@ -7,7 +7,7 @@
 
 import '@testing-library/jest-dom/vitest';
 import * as matchers from '@testing-library/jest-dom/matchers';
-import { expect } from 'vitest';
+import { expect, vi } from 'vitest';
 
 // MSW server for API mocking
 import { server } from './mocks/server';
@@ -15,6 +15,13 @@ import { server } from './mocks/server';
 // Shared Tolgee test instance — load its static data once so translated text is
 // available synchronously in every test render (no per-test async waiting).
 import { testTolgee } from './test-utils/tolgee';
+
+// The web entry point probes a browser extension with a timer that outlives
+// jsdom. Keep the real translation engine, locale loading and React bindings.
+vi.mock(import('@tolgee/react'), async (importOriginal) => {
+    const sdk = await importOriginal();
+    return { ...sdk, Tolgee: sdk.TolgeeCore };
+});
 
 // Extend Vitest's expect with jest-dom matchers
 // This enables assertions like expect(element).toBeInTheDocument()
@@ -34,4 +41,7 @@ beforeAll(async () => {
 afterEach(() => server.resetHandlers());
 
 // Clean up after all tests are finished
-afterAll(() => server.close());
+afterAll(() => {
+    testTolgee.stop();
+    server.close();
+});
