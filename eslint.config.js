@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import js from '@eslint/js';
 import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';
@@ -8,6 +9,17 @@ import vitest from '@vitest/eslint-plugin';
 import testingLibrary from 'eslint-plugin-testing-library';
 import tseslint from 'typescript-eslint';
 import { defineConfig, globalIgnores } from 'eslint/config';
+
+// Derive boundaries from the checkout so new and renamed features are covered.
+const featureZones = readdirSync(new URL('./src/features/', import.meta.url), {
+    withFileTypes: true,
+})
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => ({
+        target: `./src/features/${name}`,
+        from: './src/features',
+        except: [`./${name}`],
+    }));
 
 export default defineConfig([
     globalIgnores(['dist']),
@@ -40,18 +52,7 @@ export default defineConfig([
                 'error',
                 {
                     zones: [
-                        // Add a zone for each feature to prevent importing from other features
-                        {
-                            target: './src/features/example',
-                            from: './src/features',
-                            except: ['./example'],
-                        },
-                        // Add more zones here as you create more features:
-                        // {
-                        //   target: './src/features/auth',
-                        //   from: './src/features',
-                        //   except: ['./auth'],
-                        // },
+                        ...featureZones,
 
                         // enforce unidirectional codebase:
                         // e.g. src/app can import from src/features but not the other way around
@@ -64,6 +65,7 @@ export default defineConfig([
                         {
                             target: [
                                 './src/components',
+                                './src/config',
                                 './src/hooks',
                                 './src/lib',
                                 './src/types',

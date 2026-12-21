@@ -31,9 +31,9 @@ export function createTolgee(): TolgeeInstance {
             apiUrl: env.TOLGEE_API_URL || undefined,
             apiKey: env.TOLGEE_API_KEY || undefined,
             staticData: {
-                en: () => import('@/i18n/locales/en.json'),
-                fr: () => import('@/i18n/locales/fr.json'),
-                nl: () => import('@/i18n/locales/nl.json'),
+                en: async () => (await import('@/i18n/locales/en.json')).default,
+                fr: async () => (await import('@/i18n/locales/fr.json')).default,
+                nl: async () => (await import('@/i18n/locales/nl.json')).default,
             },
         });
 }
